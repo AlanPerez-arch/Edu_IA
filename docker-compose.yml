@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: eduia
+      POSTGRES_PASSWORD: eduia
+      POSTGRES_DB: eduia
+    ports: ["5432:5432"]
+    volumes: ["eduia_pg:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eduia"]
+      interval: 5s
+      retries: 10
+  app:
+    build: .
+    profiles: ["full"]
+    depends_on:
+      db: { condition: service_healthy }
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgres://eduia:eduia@db:5432/eduia
+      NODE_ENV: production
+      APP_URL: http://localhost:4000
+    ports: ["4000:4000"]
+    volumes: ["eduia_files:/app/server/storage"]
+volumes:
+  eduia_pg:
+  eduia_files:
